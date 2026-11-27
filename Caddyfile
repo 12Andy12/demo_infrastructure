@@ -1,0 +1,16 @@
+# Край смотрит только на имя хоста и отдаёт трафик во вход проекта.
+# Пути /api и /files разбирает внутренний прокси самого проекта.
+#
+# PROJECT_SITE пустой — :80, заход по localhost и по IP.
+# PROJECT_SITE=project.devlinks.ru — Caddy сам выпускает сертификат.
+# Следующий проект: ещё один сайт и свой псевдоним в сети edge.
+
+{$PROJECT_SITE} {
+	encode gzip
+	reverse_proxy project:80
+}
+
+{$MONITOR_SITE} {
+	encode gzip
+	reverse_proxy grafana:3000
+}

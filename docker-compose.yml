@@ -1,0 +1,39 @@
+# Общий вход сервера. Порты 80 и 443 только здесь.
+# Сеть edge создаётся этим файлом. observability создаёт demo_monitoring:
+# к ней подключены Prometheus и Loki, а не этот прокси.
+#
+#   docker compose up -d
+#
+# Дальше: demo_monitoring, затем проект (fast_api_test).
+# Остановка: docker compose stop. docker compose down снимает сеть edge,
+# поэтому сначала останавливают проекты, которые к ней подключены.
+#
+# Postgres, Redis и файлы проекта здесь не живут: у каждого проекта свои.
+
+services:
+  caddy:
+    image: caddy:2
+    container_name: edge_caddy
+    restart: unless-stopped
+    environment:
+      # Пустое значение в .env превращается в :80 — HTTP без сертификата.
+      PROJECT_SITE: ${PROJECT_SITE:-:80}
+      # Локально: http://monitor.localhost. На сервере: monitor.devlinks.ru
+      MONITOR_SITE: ${MONITOR_SITE:-http://monitor.localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - edge
+
+networks:
+  edge:
+    name: edge
+
+volumes:
+  caddy_data:
+  caddy_config:
