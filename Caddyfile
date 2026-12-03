@@ -7,7 +7,11 @@
 
 {$PROJECT_SITE} {
 	encode gzip
-	reverse_proxy project:80
+	reverse_proxy project:80 {
+		# {scheme} здесь http на :80 и https на имени сайта. Внутренний прокси сохраняет оба заголовка.
+		header_up X-Forwarded-Proto {scheme}
+		header_up X-Forwarded-Host {host}
+	}
 }
 
 {$MONITOR_SITE} {
