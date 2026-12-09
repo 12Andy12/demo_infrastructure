@@ -13,7 +13,7 @@ Postgres, Redis и файловое хранилище разворачиваю�
 cd demo_infrastructure && docker compose up -d
 cd demo_monitoring && docker compose up -d
 cd fast_api_test && docker compose up -d --build
-cd my-app && docker compose up -d --build
+cd demo-react && docker compose up -d --build
 ```
 
 В локальной среде интерфейс доступен по http://localhost/. Grafana — по http://monitor.localhost/.
