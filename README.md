@@ -12,7 +12,7 @@ Postgres, Redis и файловое хранилище разворачиваю�
 ```bash
 cd demo_infrastructure && docker compose up -d
 cd demo_monitoring && docker compose up -d
-cd fast_api_test && docker compose up -d --build
+cd demo_fast_api && docker compose up -d --build
 cd demo-react && docker compose up -d --build
 ```
 
