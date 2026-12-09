@@ -1,11 +1,11 @@
-# Край сервера
+# demo_infrastructure
 
-Один Caddy на портах 80 и 443 и две сети, общие для всех compose на этой машине.
+Граничный прокси Caddy на портах 80 и 443 и общие сети для compose на хосте.
 
-- `edge` — создаётся здесь. Сюда входят только то, что открыто снаружи: вход проекта (`project`) и Grafana (`grafana`).
-- `observability` — создаётся в `demo_monitoring`. Prometheus, Loki и Alloy проектов. С хоста эти порты не публикуются.
+- `edge` — создаётся этим compose. В сеть входят только публикуемые сервисы: вход приложения (`project`) и Grafana (`grafana`).
+- `observability` — создаётся в `demo_monitoring`. Prometheus, Loki и Alloy сервисов. Порты этих сервисов на хост не публикуются.
 
-Postgres, Redis и хранилище файлов остаются в compose проекта. Общий инстанс базы связал бы независимые проекты одной миграцией и одним падением.
+Postgres, Redis и файловое хранилище разворачиваются в compose соответствующего приложения.
 
 ## Порядок запуска
 
@@ -16,8 +16,8 @@ cd fast_api_test && docker compose up -d --build
 cd my-app && docker compose up -d --build
 ```
 
-Локально сайт — http://localhost/ и http://&lt;ip-ноутбука&gt;/. Grafana — http://monitor.localhost/. С телефона в Wi-Fi имя `monitor.localhost` не резолвится, дашборды открывают на ноутбуке.
+В локальной среде интерфейс доступен по http://localhost/. Grafana — по http://monitor.localhost/.
 
-На сервере в `.env` задают `PROJECT_SITE=project.devlinks.ru` и `MONITOR_SITE=monitor.devlinks.ru`. A-запись `*` зоны `devlinks.ru` указывает на IP этой машины.
+В промышленной среде в `.env` задаются `PROJECT_SITE=project.devlinks.ru` и `MONITOR_SITE=monitor.devlinks.ru`. A-запись `*` зоны `devlinks.ru` указывает на IP хоста.
 
-Останавливать этот compose лучше через `docker compose stop`. `docker compose down` пытается удалить сеть `edge`, пока к ней подключены другие проекты. Сеть `observability` так же снимает `down` в `demo_monitoring`.
+Для остановки используется `docker compose stop`. Команда `docker compose down` удаляет сеть `edge` при подключённых к ней проектах. Сеть `observability` удаляется командой `down` в `demo_monitoring`.
